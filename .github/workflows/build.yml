@@ -1,0 +1,27 @@
+name: Build verification
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build ConcurrentTasksExercises.csproj
+      - name: Check safe log file five times
+        shell: bash
+        run: |
+          dotnet build ConcurrentTasksExercises.csproj -t:Rebuild -p:StartupObject=Exercise20.Program
+          for i in {1..5}; do
+            output=$(dotnet bin/Debug/net8.0/ConcurrentTasksExercises.dll)
+            echo "$output"
+            test "$output" = "Lines in log: 5"
+          done
